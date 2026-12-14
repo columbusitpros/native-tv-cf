@@ -546,6 +546,74 @@ bool setBackgroundServiceDisabled(const std::string &dataRoot, const std::string
                        0644, error);
 }
 
+// CF fork: lines the owner added by hand to the boot hook are kept when it is
+// regenerated. Only   off "<path>"   lines and extra units on the
+//   systemctl stop ...   line are carried over; everything else is regenerated.
+std::vector<std::string> cfSplitLines(const std::string &text) {
+    std::vector<std::string> out;
+    std::istringstream input(text);
+    std::string line;
+    while (std::getline(input, line)) out.push_back(line);
+    return out;
+}
+
+bool cfIsOffLine(const std::string &line) {
+    const std::string prefix = "  off \"";
+    return line.size() > prefix.size() + 1 && line.compare(0, prefix.size(), prefix) == 0 &&
+           line[line.size() - 1] == '"' && line.find('"', prefix.size()) == line.size() - 1;
+}
+
+std::vector<std::string> cfStopUnits(const std::string &line) {
+    std::vector<std::string> units;
+    const std::string prefix = "  systemctl stop ";
+    if (line.compare(0, prefix.size(), prefix) != 0) return units;
+    size_t index = prefix.size();
+    while ((index = line.find('"', index)) != std::string::npos) {
+        const size_t end = line.find('"', index + 1);
+        if (end == std::string::npos) break;
+        units.push_back(line.substr(index + 1, end - index - 1));
+        index = end + 1;
+    }
+    return units;
+}
+
+void cfKeepHandAddedLines(std::vector<std::string> &lines, const std::string &existing) {
+    if (existing.empty()) return;
+    const std::vector<std::string> old = cfSplitLines(existing);
+    std::vector<std::string> extraOff;
+    for (const std::string &line : old)
+        if (cfIsOffLine(line) && std::find(lines.begin(), lines.end(), line) == lines.end() &&
+            std::find(extraOff.begin(), extraOff.end(), line) == extraOff.end())
+            extraOff.push_back(line);
+    if (!extraOff.empty()) {
+        const std::vector<std::string>::iterator wait =
+            std::find(lines.begin(), lines.end(), std::string("  wait"));
+        lines.insert(wait, extraOff.begin(), extraOff.end());
+    }
+    std::vector<std::string> oldUnits;
+    for (const std::string &line : old) {
+        const std::vector<std::string> units = cfStopUnits(line);
+        oldUnits.insert(oldUnits.end(), units.begin(), units.end());
+    }
+    if (oldUnits.empty()) return;
+    for (std::string &line : lines) {
+        if (line.compare(0, 17, "  systemctl stop ") != 0) continue;
+        const std::vector<std::string> have = cfStopUnits(line);
+        std::vector<std::string> extraUnits;
+        for (const std::string &unit : oldUnits)
+            if (std::find(have.begin(), have.end(), unit) == have.end() &&
+                std::find(extraUnits.begin(), extraUnits.end(), unit) == extraUnits.end())
+                extraUnits.push_back(unit);
+        const size_t tail = line.rfind(" 2>/dev/null");
+        if (tail == std::string::npos) return;
+        std::string added;
+        for (const std::string &unit : extraUnits) added += " \"" + unit + "\"";
+        line.insert(tail, added);
+        return;
+    }
+}
+
+
 bool syncBackgroundServiceBootScript(const std::string &systemRoot,
                                     const std::string &dataRoot,
                                     const std::vector<std::string> &disabledServices,
@@ -608,10 +676,12 @@ bool syncBackgroundServiceBootScript(const std::string &systemRoot,
     }
     lines.push_back("fi");
     lines.push_back("bootlog \"services: stopped\"");
+    std::string existing;
+    (void)readText(path, existing);
+    cfKeepHandAddedLines(lines, existing);
     std::string script;
     for (const std::string &line : lines) script += line + "\n";
-    std::string existing;
-    if (readText(path, existing) && existing == script) return true;
+    if (!existing.empty() && existing == script) return true;
     return writeAtomic(path, script, 0755, error);
 }
 

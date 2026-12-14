@@ -162,6 +162,34 @@ int main() {
     assert(scriptContents.str().find("systemctl stop \"com.webos.service.camera.service\" \"rdxd.service\"") !=
            std::string::npos);
     assert(scriptContents.str().find("jail \"native_mvpd\"") != std::string::npos);
+    // CF fork: hand-added off lines and stop units survive a regeneration.
+    {
+        const std::string hook = join(systemRoot, "/var/lib/webosbrew/init.d/20-tvweb-services");
+        std::ifstream before(hook);
+        std::ostringstream generated;
+        generated << before.rdbuf();
+        std::string custom = generated.str();
+        const size_t wait = custom.find("  wait\n");
+        assert(wait != std::string::npos);
+        custom.insert(wait, "  off \"/usr/sbin/voiceinput\"\n  off \"/usr/sbin/trigger_thinq\"\n");
+        const size_t tail = custom.find(" 2>/dev/null", custom.find("  systemctl stop "));
+        assert(tail != std::string::npos);
+        custom.insert(tail, " \"voiceinput.service\"");
+        std::ofstream(hook) << custom;
+        assert(service::syncBackgroundServiceBootScript(systemRoot, dataRoot,
+                                                         {"camera", "rdxd", "thinqai"}, &error));
+        std::ifstream after(hook);
+        std::ostringstream kept;
+        kept << after.rdbuf();
+        assert(kept.str() == custom);
+        // Running it again changes nothing.
+        assert(service::syncBackgroundServiceBootScript(systemRoot, dataRoot,
+                                                         {"camera", "rdxd", "thinqai"}, &error));
+        std::ifstream again(hook);
+        std::ostringstream keptAgain;
+        keptAgain << again.rdbuf();
+        assert(keptAgain.str() == custom);
+    }
     assert(service::syncBackgroundServiceBootScript(systemRoot, dataRoot, {}, &error));
     assert(access(join(systemRoot,
         "/var/lib/webosbrew/init.d/20-tvweb-services").c_str(), F_OK) != 0);
