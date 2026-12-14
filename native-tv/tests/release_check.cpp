@@ -43,8 +43,8 @@ int main() {
         check(parseLatestRelease(manifest("0.119.0"), offer, error), "a release manifest parses");
         check(offer.version == "0.119.0" && offer.sha256 == std::string(64, 'a'),
               "the hash is kept in lower case");
-        check(offer.releaseUrl == "https://github.com/ihtisham1211/native-tv/releases/tag/v0.119.0" &&
-                  offer.ipkUrl == "https://github.com/ihtisham1211/native-tv/releases/download/v0.119.0/"
+        check(offer.releaseUrl == "https://github.com/columbusitpros/native-tv-cf/releases/tag/v0.119.0" &&
+                  offer.ipkUrl == "https://github.com/columbusitpros/native-tv-cf/releases/download/v0.119.0/"
                                   "io.github.ihtisham1211.nativetv_0.119.0_all.ipk",
               "the links are built from the version, not read from the manifest");
         check(!parseLatestRelease(manifest("0.119.0", kSha, "org.example.other"), offer, error) &&
@@ -60,7 +60,7 @@ int main() {
                    "\",\"ipkUrl\":\"" + ipk + "\",\"ipkHash\":{\"sha256\":\"" + kSha + "\"}}";
         };
         check(releasePackageFile("0.119.0") == file, "the package is named as build-ipk.py names it");
-        check(releaseManifestUrl("0.119.0") == "https://github.com/ihtisham1211/native-tv/releases/download/v0.119.0/"
+        check(releaseManifestUrl("0.119.0") == "https://github.com/columbusitpros/native-tv-cf/releases/download/v0.119.0/"
                                                "io.github.ihtisham1211.nativetv.manifest.json" &&
                   releaseManifestUrl("").find("/releases/latest/download/") != std::string::npos,
               "a release's manifest is asked for by its tag, the latest's by the latest link");
@@ -93,7 +93,7 @@ int main() {
               "before a check nothing is known and one is due");
 
         check(checker.check(error) && error.empty(), "a check succeeds");
-        check(fetched == "https://github.com/ihtisham1211/native-tv/releases/latest/download/"
+        check(fetched == "https://github.com/columbusitpros/native-tv-cf/releases/latest/download/"
                          "io.github.ihtisham1211.nativetv.manifest.json",
               "the latest release's manifest is what is asked for");
         clock += 90;

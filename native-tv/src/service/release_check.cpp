@@ -11,12 +11,13 @@ namespace nativetv {
 namespace service {
 namespace {
 
-const char *const kRepository = "https://github.com/ihtisham1211/native-tv";
+const char *const kRepository = "https://github.com/columbusitpros/native-tv-cf";
 // scripts/build-ipk.py's APP_ID; a published release is what "latest" means,
 // a pre-release never is.
 const char *const kAppId = "io.github.ihtisham1211.nativetv";
 const size_t kManifestBytes = 64 * 1024;
 
+// CF fork: releases come from columbusitpros/native-tv-cf only (upstream ihtisham1211/native-tv is never queried).
 // The releases come from GitHub over HTTPS. Tests point them at a server on
 // the same computer through TVWEB_RELEASE_BASE; any other value, which a TV
 // never has, is ignored, so the variable cannot send an update elsewhere.
