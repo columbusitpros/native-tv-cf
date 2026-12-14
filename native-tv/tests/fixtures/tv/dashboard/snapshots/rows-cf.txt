@@ -1,6 +1,7 @@
 ## Ring Doorbell
 toggle  Doorbell pop-up = On [on] -> Turn off <bell>
 info    Pop-up size = Large  768 × 432 <bell>
+choice  Pop-up corner = Bottom right -> Change {4 values} <bell>
 choice  Ignore repeat rings for = 30 s -> Change {5 values} <bell>
 info    Camera relay (go2rtc) = Running <bell>
 info    Doorbell notifier = On mxlinux <bell>

@@ -791,7 +791,7 @@
 <button type="button" class="tab" role="tab" id="tab-btn-catalogue" data-tab="catalogue" aria-controls="appspane" aria-selected="false" tabindex="-1"><span data-t="sub.catalogue">Catalogue</span></button>
 <button type="button" class="tab" role="tab" id="tab-btn-homescreen" data-tab="homescreen" aria-controls="appspane" aria-selected="false" tabindex="-1"><span data-t="sub.homeScreen">LG launcher</span></button>
 <button type="button" class="tab" role="tab" id="tab-btn-home" data-tab="home" aria-controls="homepane" aria-selected="false" tabindex="-1" hidden><span data-t="sub.nativeTvHome">Native Tv Home</span></button>
-<button type="button" class="tab" role="tab" id="tab-btn-cf" data-tab="cf" aria-controls="cfpane" aria-selected="false" tabindex="-1"><span>CF Integrations</span></button>
+<button type="button" class="tab" role="tab" id="tab-btn-cf" data-tab="cf" aria-controls="cfpane" aria-selected="false" tabindex="-1"><span data-t="cf.cfIntegrations">CF Integrations</span></button>
 <span class="tab-ind"></span></div>
       <section class="panel grid" id="appspane" role="tabpanel" hidden>
 <div data-pane="installed">
@@ -1867,57 +1867,63 @@
 <article class="card" style="--p:2;--t:4;--d:12">
 <div class="prot-table">
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">CF Integrations</div>
-    <div class="prot-desc">The Collins Family apps in one place: the Ring doorbell, the Watch picker, remote button mappings and, later, Govee lights.</div>
+    <div class="prot-title" data-t="cf.cfIntegrations">CF Integrations</div>
+    <div class="prot-desc" data-t="cf.theCollinsFamilyAppsIn">The Collins Family apps in one place: the Ring doorbell, the Watch picker, remote button mappings and, later, Govee lights.</div>
   </div></div>
 </div>
-<div class="tabs cf-views" role="tablist" aria-label="CF Integrations">
-  <button type="button" class="btn" data-cf-view="ring" aria-selected="true" onclick="cfShowView('ring')">Ring Doorbell</button>
-  <button type="button" class="btn" data-cf-view="picker" aria-selected="false" onclick="cfShowView('picker')">Streaming Picker</button>
-  <button type="button" class="btn" data-cf-view="buttons" aria-selected="false" onclick="cfShowView('buttons')">Button Mappings</button>
-  <button type="button" class="btn" data-cf-view="govee" aria-selected="false" onclick="cfShowView('govee')">Govee Lights</button>
+<div class="tabs cf-views" role="tablist" aria-label="CF Integrations" data-t-aria-label="cf.title">
+  <button type="button" class="btn" data-cf-view="ring" aria-selected="true" onclick="cfShowView('ring')" data-t="cf.ringDoorbell">Ring Doorbell</button>
+  <button type="button" class="btn" data-cf-view="picker" aria-selected="false" onclick="cfShowView('picker')" data-t="cf.streamingPicker">Streaming Picker</button>
+  <button type="button" class="btn" data-cf-view="buttons" aria-selected="false" onclick="cfShowView('buttons')" data-t="cf.buttonMappings">Button Mappings</button>
+  <button type="button" class="btn" data-cf-view="govee" aria-selected="false" onclick="cfShowView('govee')" data-t="cf.goveeLights">Govee Lights</button>
 </div>
 <div class="sub" id="cf-note" role="status"></div>
 <div class="prot-table" data-cf-panel="ring">
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Doorbell pop-up</div>
-    <div class="prot-desc">Shows the front-door camera in the corner when someone rings. It never turns the TV on, and only appears while the TV is awake.</div>
+    <div class="prot-title" data-t="cf.doorbellPopUp">Doorbell pop-up</div>
+    <div class="prot-desc" data-t="cf.showsTheFrontDoorCamera">Shows the front-door camera in the corner when someone rings. It never turns the TV on, and only appears while the TV is awake.</div>
   </div><div class="prot-status"><button type="button" class="pill idle" id="cf-ring-switch" aria-pressed="true" onclick="cfToggleRing()">&mdash;</button></div></div>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Pop-up size</div>
-    <div class="prot-desc">The card in the bottom-right corner. Live picture 1280 pixels wide at 10 frames a second; it closes itself after 25 s.</div>
+    <div class="prot-title" data-t="cf.popUpSize">Pop-up size</div>
+    <div class="prot-desc" data-t="cf.theCardInTheCorner">The card in the corner. Live picture 1280 pixels wide at 10 frames a second; it closes itself after 25 s.</div>
   </div><div class="prot-status" id="cf-ring-size">&mdash;</div></div>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Ignore repeat rings for</div>
-    <div class="prot-desc">A second press within this time does not show the pop-up again. The doorbell notifier on mxlinux reads it at each ring.</div>
-  </div><div class="prot-status"><select id="cf-ring-debounce" onchange="cfDebounceChanged(this)">
-    <option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">120 s</option>
+    <div class="prot-title" data-t="cf.popUpCorner">Pop-up corner</div>
+    <div class="prot-desc" data-t="cf.whichCornerOfTheScreen">Which corner of the screen the pop-up appears in, 24 pixels from the edges. The doorbell notifier passes it to the pop-up at each ring.</div>
+  </div><div class="prot-status"><select id="cf-ring-corner" onchange="cfCornerChanged(this)">
+    <option value="bottom-right" data-t="cf.bottomRight">Bottom right</option><option value="bottom-left" data-t="cf.bottomLeft">Bottom left</option><option value="top-right" data-t="cf.topRight">Top right</option><option value="top-left" data-t="cf.topLeft">Top left</option>
   </select></div></div>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Camera relay (go2rtc)</div>
-    <div class="prot-desc">The relay on mxlinux that sends the door camera to the TV (port 1985).</div>
+    <div class="prot-title" data-t="cf.ignoreRepeatRingsFor">Ignore repeat rings for</div>
+    <div class="prot-desc" data-t="cf.aSecondPressWithinThis">A second press within this time does not show the pop-up again. The doorbell notifier on mxlinux reads it at each ring.</div>
+  </div><div class="prot-status"><select id="cf-ring-debounce" onchange="cfDebounceChanged(this)">
+    <option value="10" data-t="cf.seconds10">10 s</option><option value="15" data-t="cf.seconds15">15 s</option><option value="30" data-t="cf.seconds30">30 s</option><option value="60" data-t="cf.seconds60">60 s</option><option value="120" data-t="cf.seconds120">120 s</option>
+  </select></div></div>
+  <div class="prot-row"><div class="prot-main">
+    <div class="prot-title" data-t="cf.cameraRelayGo2rtc">Camera relay (go2rtc)</div>
+    <div class="prot-desc" data-t="cf.theRelayOnMxlinuxThat">The relay on mxlinux that sends the door camera to the TV (port 1985).</div>
   </div><div class="prot-status" id="cf-ring-relay">&mdash;</div></div>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Doorbell notifier</div>
-    <div class="prot-desc">Watches for doorbell presses on mxlinux and opens the pop-up, only while the TV is on.</div>
-  </div><div class="prot-status">On mxlinux</div></div>
+    <div class="prot-title" data-t="cf.doorbellNotifier">Doorbell notifier</div>
+    <div class="prot-desc" data-t="cf.watchesForDoorbellPressesOn">Watches for doorbell presses on mxlinux and opens the pop-up, only while the TV is on.</div>
+  </div><div class="prot-status" data-t="cf.onMxlinux">On mxlinux</div></div>
 </div>
 <div class="prot-table" data-cf-panel="picker" hidden>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Manage apps</div>
-    <div class="prot-desc">Choose what the LG Channels button shows. Add, remove and re-order in the picker itself: hold OK on a tile. Changing it from here is coming soon.</div>
+    <div class="prot-title" data-t="cf.manageApps">Manage apps</div>
+    <div class="prot-desc" data-t="cf.chooseWhatTheLgChannels">Choose what the LG Channels button shows. Add, remove and re-order in the picker itself: hold OK on a tile. Changing it from here is coming soon.</div>
   </div></div>
-  <div class="prot-row"><div class="prot-main"><div class="prot-title">LG Channels button</div></div><div class="prot-status">Opens the picker</div></div>
+  <div class="prot-row"><div class="prot-main"><div class="prot-title" data-t="cf.lgChannelsButton">LG Channels button</div></div><div class="prot-status" data-t="cf.opensThePicker">Opens the picker</div></div>
 </div>
 <div class="prot-table" data-cf-panel="buttons" hidden>
-  <div class="prot-row"><div class="prot-main"><div class="prot-desc">Some buttons run through a small helper on the TV (lginputhook), because Native Tv cannot map them.</div></div></div>
+  <div class="prot-row"><div class="prot-main"><div class="prot-desc" data-t="cf.someButtonsRunThroughA">Some buttons run through a small helper on the TV (lginputhook), because Native Tv cannot map them.</div></div></div>
   <div id="cf-buttons"></div>
 </div>
 <div class="prot-table" data-cf-panel="govee" hidden>
   <div class="prot-row"><div class="prot-main">
-    <div class="prot-title">Govee Lights</div>
-    <div class="prot-desc">Lights on the home network, switched from here. Not built yet.</div>
-  </div><div class="prot-status">Coming soon</div></div>
+    <div class="prot-title" data-t="cf.goveeLights">Govee Lights</div>
+    <div class="prot-desc" data-t="cf.lightsOnTheHomeNetwork">Lights on the home network, switched from here. Not built yet.</div>
+  </div><div class="prot-status" data-t="cf.comingSoon">Coming soon</div></div>
 </div>
 </article>
 </section>

@@ -30,15 +30,17 @@ function cfRender(st) {
   const on = ring.popupEnabled !== false;
   const sw = q('cf-ring-switch');
   if (sw) {
-    sw.textContent = on ? 'On' : 'Off';
+    sw.textContent = on ? t('common.on', 'On') : t('common.off', 'Off');
     sw.className = 'pill ' + (on ? 'on' : 'idle');
     sw.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   cfText('cf-ring-size', 'Large  ' + (ring.popupWidth || 768) + ' × ' + (ring.popupHeight || 432));
+  const corner = q('cf-ring-corner');
+  if (corner) corner.value = ring.corner || 'bottom-right';
   const deb = q('cf-ring-debounce');
   if (deb) deb.value = String(ring.debounceSeconds || 30);
   const relay = ring.relay && ring.relay.running;
-  cfText('cf-ring-relay', relay ? 'Running' : 'Not answering');
+  cfText('cf-ring-relay', relay ? t('cf.running', 'Running') : t('cf.notAnswering', 'Not answering'));
   const list = q('cf-buttons');
   if (list) {
     list.textContent = '';
@@ -49,7 +51,7 @@ function cfRender(st) {
       main.className = 'prot-main';
       const title = document.createElement('div');
       title.className = 'prot-title';
-      title.textContent = b.button + ' button';
+      title.textContent = t('cf.buttonName', '{name} button').replace('{name}', b.button);
       main.appendChild(title);
       const status = document.createElement('div');
       status.className = 'prot-status';
@@ -68,7 +70,7 @@ async function loadCf() {
     cfRender(r);
     cfText('cf-note', '');
   } catch (e) {
-    cfText('cf-note', 'Could not load CF Integrations: ' + e.message);
+    cfText('cf-note', t('cf.couldNotLoad', 'Could not load CF Integrations:') + ' ' + e.message);
   }
   cfShowView(cfView);
 }
@@ -83,9 +85,9 @@ async function cfSet(key, value) {
     const r = await res.json();
     if (!r || !r.ok) throw new Error((r && r.error) || 'unknown error');
     cfRender(r);
-    cfText('cf-note', 'Saved.');
+    cfText('cf-note', t('cf.saved', 'Saved.'));
   } catch (e) {
-    cfText('cf-note', 'Could not save: ' + e.message);
+    cfText('cf-note', t('cf.couldNotSave', 'Could not save:') + ' ' + e.message);
     loadCf();
   }
 }
@@ -97,4 +99,8 @@ function cfToggleRing() {
 
 function cfDebounceChanged(sel) {
   cfSet('ring.debounceSeconds', Number(sel.value));
+}
+
+function cfCornerChanged(sel) {
+  cfSet('ring.corner', sel.value);
 }

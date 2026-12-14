@@ -72,8 +72,25 @@ void ring(Rows &rows, const Json &data) {
     row(rows, say::msg("cf.ring.size", "Pop-up size"),
         say::msg("cf.ring.size.large", "Large  768 \xc3\x97 432"), Command(),
         say::msg("cf.ring.size.desc",
-                 "The card in the bottom-right corner, 768 by 432 pixels. Live picture 1280 "
+                 "The card in the corner, 768 by 432 pixels. Live picture 1280 "
                  "pixels wide at 10 frames a second; it closes itself after 25 s."));
+    const char *const corners[] = {"bottom-right", "bottom-left", "top-right", "top-left"};
+    const std::string cornerNames[] = {
+        say::msg("cf.ring.corner.br", "Bottom right"), say::msg("cf.ring.corner.bl", "Bottom left"),
+        say::msg("cf.ring.corner.tr", "Top right"), say::msg("cf.ring.corner.tl", "Top left")};
+    const std::string corner = ring["corner"].string("bottom-right");
+    int cornerIndex = 0;
+    for (int i = 0; i < 4; ++i)
+        if (corner == corners[i]) cornerIndex = i;
+    MenuRow &cornerRow = row(rows, say::msg("cf.ring.corner", "Pop-up corner"), cornerNames[cornerIndex],
+                             Command(),
+                             say::msg("cf.ring.corner.desc",
+                                      "Which corner of the screen the pop-up appears in, 24 pixels "
+                                      "from the edges. The doorbell notifier passes it to the pop-up "
+                                      "at each ring."));
+    for (int i = 0; i < 4; ++i)
+        cornerRow.choices.push_back({cornerNames[i], set("ring.corner", Json::text(corners[i]))});
+    cornerRow.command = set("ring.corner", Json::text(corners[(cornerIndex + 1) % 4]));
     MenuRow &repeat = row(rows, say::msg("cf.ring.debounce", "Ignore repeat rings for"),
                           seconds(debounce), Command(),
                           say::msg("cf.ring.debounce.desc",

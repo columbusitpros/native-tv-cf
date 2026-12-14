@@ -16,6 +16,9 @@ namespace {
 const size_t kMaxBytes = 64 * 1024;
 const int kDefaultDebounce = 30;
 const int kDebounceChoices[] = {10, 15, 30, 60, 120};
+// The corner the pop-up card sits in (24 px inset from both edges). bottom-right is the original spec.
+const char *const kCorners[] = {"bottom-right", "bottom-left", "top-right", "top-left"};
+const char *const kDefaultCorner = "bottom-right";
 // doorcam-proxy on mxlinux (relay/nginx.conf); /health is allowed from the LAN.
 const char *const kDefaultRelayHealth = "http://192.168.1.2:1985/health";
 const char *const kKeybinds = "/home/root/.config/lginputhook/keybinds.json";
@@ -42,6 +45,7 @@ Json defaults() {
     Json ring = Json::object();
     ring.set("popupEnabled", Json::flag(true));
     ring.set("debounceSeconds", Json::numeric(kDefaultDebounce));
+    ring.set("corner", Json::text(kDefaultCorner));
     Json all = Json::object();
     all.set("ring", ring);
     return all;
@@ -62,6 +66,9 @@ Json stored(const std::string &dataRoot) {
         for (int choice : kDebounceChoices)
             if (choice == value) merged.set("debounceSeconds", Json::numeric(value));
     }
+    if (ring["corner"].isString())
+        for (const char *corner : kCorners)
+            if (ring["corner"].string() == corner) merged.set("corner", Json::text(corner));
     result.set("ring", merged);
     return result;
 }
@@ -172,6 +179,12 @@ Json cfIntegrationsSet(const std::string &dataRoot, const std::string &systemRoo
         for (int choice : kDebounceChoices) known = known || choice == value;
         if (!known) return failure("debounce must be 10, 15, 30, 60 or 120 seconds");
         ring.set("debounceSeconds", Json::numeric(value));
+    } else if (key == "ring.corner") {
+        if (!body["value"].isString()) return failure("value must be a corner name");
+        bool known = false;
+        for (const char *corner : kCorners) known = known || body["value"].string() == corner;
+        if (!known) return failure("corner must be bottom-right, bottom-left, top-right or top-left");
+        ring.set("corner", Json::text(body["value"].string()));
     } else {
         return failure("unknown setting " + key);
     }

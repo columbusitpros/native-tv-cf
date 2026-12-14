@@ -3,6 +3,7 @@
   "ring": {
     "popupEnabled": true,
     "debounceSeconds": 30,
+    "corner": "bottom-right",
     "popupWidth": 768,
     "popupHeight": 432,
     "popupSeconds": 25,
