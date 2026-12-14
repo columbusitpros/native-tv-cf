@@ -13,6 +13,7 @@ const TABS = {
   catalogue:   'appspane',
   homescreen:  'appspane',
   home:        'homepane',
+  cf:          'cfpane',
   oledcare:    'oledpane',
   screensaver: 'sspane',
   game:        'gamepane',
@@ -26,7 +27,7 @@ const TABS = {
 // The section each tab sits in, and the part of the Apps panel a tab shows.
 const SECTION_OF = {
   control: 'overview', metrics: 'overview',
-  apps: 'apps', catalogue: 'apps', homescreen: 'apps', home: 'apps',
+  apps: 'apps', catalogue: 'apps', homescreen: 'apps', home: 'apps', cf: 'apps',
   oledcare: 'display', screensaver: 'display', game: 'display',
   privacy: 'privacy',
   mqtt: 'settings', server: 'settings', tools: 'settings', advanced: 'settings', servicemenu: 'settings'
@@ -131,6 +132,7 @@ function showTab(name) {
   if (name === 'server') { loadServerStatus(); loadTvApp(); loadSsh(); loadAdminPin(); }
   if (name === 'oledcare') loadOledCare();
   if (name === 'home') loadHome();
+  if (name === 'cf') loadCf();
   gamePolling(name === 'game');
   if (name === 'advanced') { loadAdvSettings(); loadServerStatus(); loadScreenTime(); loadVolumeLimit(); }
   if (name === 'servicemenu') loadServiceMenu();

@@ -1,3 +1,4 @@
+#include "daemon/cf_integrations.hpp"
 #include "daemon/http_frontdoor.hpp"
 #include "daemon/app_elevation_store.hpp"
 #include "daemon/app_elevation_executor.hpp"
@@ -15951,6 +15952,64 @@ Json HttpFrontDoor::homeChannelSnapshot(bool &tunerAvailable) const {
     return channels;
 }
 
+void HttpFrontDoor::sendCfIntegrations(HttpExchange &exchange) const {
+    (void)exchange.respond(200,
+                           {{"Content-Type", "application/json; charset=utf-8"},
+                            {"Cache-Control", "no-store"},
+                            {"X-Content-Type-Options", "nosniff"}},
+                           daemon::cfIntegrationsStatus(dataRoot_, systemRoot_).dump());
+}
+
+void HttpFrontDoor::handleCfIntegrationsSet(HttpExchange &exchange) const {
+    const HttpRequest &request = exchange.request();
+    const auto respond = [&exchange](int status, const Json &response) {
+        (void)exchange.respond(status,
+                               {{"Content-Type", "application/json; charset=utf-8"},
+                                {"Cache-Control", "no-store"},
+                                {"X-Content-Type-Options", "nosniff"}},
+                               response.dump());
+    };
+    const auto failure = [&respond](const std::string &message, int status) {
+        Json response = Json::object();
+        response.set("ok", Json::flag(false));
+        response.set("error", Json::text(message));
+        respond(status, response);
+    };
+    if (!config_.allowControl && !loopbackRequest(request)) {
+        failure(say::msg("srv.controlsOff", "controls disabled in config"), 403);
+        return;
+    }
+    if (rejectCrossSitePost(exchange)) return;
+    if (!exchange.setBodyLimit(32768)) {
+        failure("request body too large", 413);
+        return;
+    }
+    std::string bodyText;
+    char buffer[1024];
+    for (;;) {
+        const int count = exchange.readBody(buffer, sizeof(buffer));
+        if (count == 0) break;
+        if (count < 0) {
+            const bool tooLarge = exchange.bodyLimitExceeded();
+            failure(tooLarge ? "request body too large" : "malformed JSON", tooLarge ? 413 : 400);
+            return;
+        }
+        bodyText.append(buffer, static_cast<size_t>(count));
+    }
+    if (exceedsUtf16CodeUnitLimit(bodyText, 8192)) {
+        failure("request body too large", 413);
+        return;
+    }
+    const Json body = Json::parse(bodyText);
+    if (!body.valid() || !body.isObject()) {
+        failure("malformed JSON", 400);
+        return;
+    }
+    const Json result = daemon::cfIntegrationsSet(dataRoot_, systemRoot_, body);
+    const bool failed = result["ok"].isBoolean() && !result["ok"].boolean();
+    respond(failed ? 400 : 200, result);
+}
+
 void HttpFrontDoor::sendHomeStatus(HttpExchange &exchange) const {
     const HttpRequest &request = exchange.request();
     std::string with;
@@ -18082,6 +18141,14 @@ void HttpFrontDoor::dispatch(HttpExchange &exchange) const {
     }
     if (request.uri == "/api/home" && request.method == "GET") {
         sendHomeStatus(exchange);
+        return;
+    }
+    if (request.uri == "/api/cf" && request.method == "GET") {
+        sendCfIntegrations(exchange);
+        return;
+    }
+    if (request.uri == "/api/cf/set" && request.method == "POST") {
+        handleCfIntegrationsSet(exchange);
         return;
     }
     if (request.uri == "/api/home/profile" && request.method == "POST") {

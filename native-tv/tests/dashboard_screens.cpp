@@ -213,6 +213,7 @@ void models() {
                                         {"game", section("game")},
                                         {"saver", section("saver")},
                                         {"home", section("home")},
+                                        {"cf", section("cf")},
                                         {"privacy", section("privacy")},
                                         {"service", section("service")},
                                         {"options", optionsStats()},
@@ -453,8 +454,8 @@ void settings() {
         check(transport.count(std::string("settings:data:") + key) == 1,
               "The sections a TV may lack are asked once");
     check(transport.count("settings:data:system") == 1, "The section in view is read as it opens");
-    check(app.snapshot()["sections"].number() == 10 && app.snapshot()["loading"].boolean(),
-          "All ten sections are listed at first, and the page waits for its data");
+    check(app.snapshot()["sections"].number() == 11 && app.snapshot()["loading"].boolean(),
+          "All eleven sections are listed at first, and the page waits for its data");
     check(app.shows("Loading…"), "A section being read shows the loading indicator");
     {
         // The indicator is the kit's turning arc: a few dozen nodes, moving from frame to frame.
@@ -478,7 +479,7 @@ void settings() {
     reply(app, "settings:data:game", section("game"));
     reply(app, "settings:data:system", fixture("stats-c4-webos9.json"));
     clock = run(app, clock, 800);
-    check(app.snapshot()["sections"].number() == 9,
+    check(app.snapshot()["sections"].number() == 10,
           "A section that says it is absent leaves the list");
     check(!app.snapshot()["loading"].boolean() && app.snapshot()["pages"].number() == 3,
           "Metrics arrive as three subsections");
@@ -491,7 +492,7 @@ void settings() {
         reply(reopened, "caps", R"({"ok":true})");
         reply(reopened, "settings:data:home", R"({"ok":true,"available":false})");
         at = run(reopened, at, 800);
-        check(reopened.snapshot()["sections"].number() == 9, "Home leaves the list when absent");
+        check(reopened.snapshot()["sections"].number() == 10, "Home leaves the list when absent");
         reopened.key(Key::Back);
         reopened.open("dashboard");
         at = run(reopened, at, 300);
@@ -499,7 +500,7 @@ void settings() {
               "A section kept as absent is asked again on the next opening");
         reply(reopened, "settings:data:home", section("home"));
         run(reopened, at, 800);
-        check(reopened.snapshot()["sections"].number() == 10,
+        check(reopened.snapshot()["sections"].number() == 11,
               "A section that is there now comes back into the list");
     }
     check(app.shows("Settings") && app.shows("Changes apply as soon as they are made.") &&
@@ -599,7 +600,7 @@ void settings() {
           "A section route opens its page");
     reply(oled, "settings:data:oled", section("oled"));
     uint32_t t = run(oled, 200, 700);
-    check(oled.snapshot()["sections"].number() == 10 && oled.snapshot()["pages"].number() == 3 &&
+    check(oled.snapshot()["sections"].number() == 11 && oled.snapshot()["pages"].number() == 3 &&
               oled.snapshot()["focus"].string() == "Total power-on hours",
           "The list is there too, and the focus is on the page's first row");
     oled.key(Key::Back);

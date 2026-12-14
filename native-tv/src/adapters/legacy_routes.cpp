@@ -148,6 +148,10 @@ std::string legacyRoute(Operation operation, const Json &arguments) {
         return "/api/settings";
     case Operation::AdminUnlock:
         return "/api/admin/unlock";
+    case Operation::CfIntegrations:
+        return "/api/cf";
+    case Operation::SetCfIntegrations:
+        return "/api/cf/set";
     case Operation::None:
         break;
     }

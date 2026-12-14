@@ -326,6 +326,8 @@ class HttpFrontDoor {
     void sendAppCatalog(HttpExchange &exchange) const;
     void sendHomeChannels(HttpExchange &exchange) const;
     void sendHomeStatus(HttpExchange &exchange) const;
+    void sendCfIntegrations(HttpExchange &exchange) const;
+    void handleCfIntegrationsSet(HttpExchange &exchange) const;
     void sendHomeCatalogue(HttpExchange &exchange, bool view) const;
     Json homeCatalogueResponse(bool view) const;
     Json homeCatalogueAppsSnapshot() const;

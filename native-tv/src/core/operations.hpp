@@ -46,6 +46,8 @@ enum class Operation {
     ConfirmPackage,
     CancelPackage,
     Settings, // /api/settings: the dashboard's MQTT and device settings (setup's broker entry)
-    AdminUnlock // /api/admin/unlock: the four-digit admin PIN, answered with a session
+    AdminUnlock, // /api/admin/unlock: the four-digit admin PIN, answered with a session
+    CfIntegrations, // CF fork: GET /api/cf
+    SetCfIntegrations // CF fork: POST /api/cf/set
 };
 }

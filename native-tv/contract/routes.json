@@ -666,6 +666,24 @@
       "notes": "The daemon validates and persists openOnPowerOn, synchronizes LG Home auto-launch, and refreshes the persisted/configd startup notice. Node retains standalone fallback."
     },
     {
+      "paths": ["/api/cf"],
+      "methods": ["GET"],
+      "auth": "token",
+      "csrf": "not applicable",
+      "bodyLimit": {"max": 0, "unit": "bytes"},
+      "owner": "native",
+      "notes": "CF fork: the CF Integrations settings (ring.popupEnabled, ring.debounceSeconds) with defaults, the pop-up spec, the camera relay probe and the button mappings (remotekeys.json, lginputhook keybinds.json). Read by the TV Settings screen."
+    },
+    {
+      "paths": ["/api/cf/set"],
+      "methods": ["POST"],
+      "auth": "token",
+      "csrf": "JSON body guard and same-origin Origin/Host comparison when Origin is present; requires allowControl unless from TV loopback",
+      "bodyLimit": {"max": 8192, "unit": "JS string code units"},
+      "owner": "native",
+      "notes": "CF fork: {key, value} changes one CF Integrations setting and saves /var/lib/tvweb/cf-integrations.json; answers with the new status."
+    },
+    {
       "paths": ["/api/home/enable", "/api/home/disable"],
       "methods": ["POST"],
       "auth": "token",

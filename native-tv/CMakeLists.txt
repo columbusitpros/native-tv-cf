@@ -109,7 +109,7 @@ target_compile_definitions(civetweb PRIVATE USE_IPV6 NO_SSL NO_CGI NO_WEBSOCKET
   NO_ZLIB NO_LUA NO_DUKTAPE USE_STACK_SIZE=262144)
 target_link_libraries(civetweb PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
 add_library(nativetv_http_server src/daemon/http_auth.cpp src/daemon/http_csrf.cpp
-  src/daemon/http_caps.cpp src/daemon/http_frontdoor.cpp
+  src/daemon/http_caps.cpp src/daemon/http_frontdoor.cpp src/daemon/cf_integrations.cpp
   src/daemon/http_proxy.cpp src/daemon/http_server.cpp src/daemon/http_static_assets.cpp
   src/daemon/state_node_bridge.cpp)
 target_link_libraries(nativetv_http_server PUBLIC nativetv_daemon civetweb ZLIB::ZLIB)
@@ -871,7 +871,7 @@ if(NATIVETV_BUILD_CLIENT)
   pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl2 SDL2_image SDL2_ttf)
   pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
   add_library(nativetv_models src/domain/home.cpp src/domain/dashboard.cpp src/domain/setup.cpp src/domain/setup_pages.cpp src/ui/keyboard.cpp
-    src/domain/live_cards.cpp src/domain/settings_items.cpp)
+    src/domain/live_cards.cpp src/domain/settings_items.cpp src/domain/cf_integrations.cpp)
   target_include_directories(nativetv_models PUBLIC src)
   target_link_libraries(nativetv_models PUBLIC nativetv_core nativetv_say nativetv_names)
   target_compile_options(nativetv_models PRIVATE -Wall -Wextra -Werror)

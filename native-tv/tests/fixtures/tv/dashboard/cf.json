@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "ring": {
+    "popupEnabled": true,
+    "debounceSeconds": 30,
+    "popupWidth": 768,
+    "popupHeight": 432,
+    "popupSeconds": 25,
+    "streamWidth": 1280,
+    "streamFps": 10,
+    "onlyWhenActive": true,
+    "relay": {
+      "running": true
+    }
+  },
+  "buttons": [
+    {
+      "button": "Sling",
+      "target": "com.cf.doorcam",
+      "targetName": "Ring",
+      "via": "Native Tv"
+    },
+    {
+      "button": "Alexa",
+      "target": "com.beb.plxnative.nightly",
+      "targetName": "Plyn",
+      "via": "lginputhook"
+    },
+    {
+      "button": "LG Channels",
+      "target": "com.cf.picker",
+      "targetName": "Watch picker",
+      "via": "lginputhook"
+    }
+  ]
+}

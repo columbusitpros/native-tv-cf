@@ -39,6 +39,7 @@ const GuardedRoute kGuardedRoutes[] = {
     {"/api/home/profile", ContentTypeRule::JsonPrefix},
     {"/api/home/start-layout", ContentTypeRule::JsonPrefix},
     {"/api/home/startup", ContentTypeRule::JsonPrefix},
+    {"/api/cf/set", ContentTypeRule::JsonPrefix},
     {"/api/home/wallpapers", ContentTypeRule::JsonPrefix},
     {"/api/home/enable", ContentTypeRule::JsonPrefix},
     {"/api/home/disable", ContentTypeRule::JsonPrefix},

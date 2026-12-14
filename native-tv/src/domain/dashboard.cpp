@@ -1,4 +1,5 @@
 #include "core/themes.hpp"
+#include "domain/cf_integrations.hpp"
 #include "domain/models.hpp"
 #include "domain/say.hpp"
 #include <algorithm>
@@ -1626,6 +1627,7 @@ std::vector<Tab> dashboardTabs() {
             {"game", "Game", Operation::Game},
             {"saver", "Screen Saver", Operation::ScreenSaver},
             {"home", "Home", Operation::HomeStatus},
+            {"cf", "CF Integrations", Operation::CfIntegrations},
             {"privacy", "Privacy", Operation::Privacy},
             {"service", "Service Menu", Operation::ServiceMenu},
             {"options", "System", Operation::SystemSettings},
@@ -1665,6 +1667,8 @@ std::vector<MenuRow> dashboardRows(const std::string &tab, const Json &data, con
         privacy(rows, data, sub);
     else if (tab == "home")
         homeSettings(rows, data, sub);
+    else if (tab == "cf")
+        cfIntegrationRows(rows, data);
     else if (tab == "service")
         service(rows, data);
     else if (tab == "settings")

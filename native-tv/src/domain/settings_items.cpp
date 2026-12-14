@@ -146,6 +146,11 @@ std::vector<SettingGroup> settingGroups() {
          say::msg("tv.settings.group.home.desc",
                   "Native Tv Home: whether it replaces LG's, and how it looks."),
          "home"},
+        {"cf", say::msg("cf.group", "CF Integrations"),
+         say::msg("cf.group.desc",
+                  "The Collins Family apps in one place: the Ring doorbell, the Watch picker, "
+                  "remote button mappings and, later, Govee lights."),
+         "bell"},
         {"privacy", say::msg("tv.settings.group.privacy", "Privacy"),
          say::msg("tv.settings.group.privacy.desc", "Ads, trackers and the data the TV shares."),
          "shield"},
@@ -185,6 +190,9 @@ std::string settingGroupStatus(const std::string &key, const Json &data) {
     if (key == "home" && data["enabled"].valid())
         return data["enabled"].boolean() ? say::msg("common.on", "On")
                                          : say::msg("common.off", "Off");
+    if (key == "cf" && data["ring"].isObject())
+        return data["ring"]["popupEnabled"].boolean(true) ? say::msg("cf.status.ringOn", "Ring on")
+                                                         : say::msg("cf.status.ringOff", "Ring off");
     if (key == "privacy" && data["simple"].valid()) {
         double total = data["simple"]["total"].number();
         return total ? say::msg("tv.settings.status.stillOn", "{n} still on",

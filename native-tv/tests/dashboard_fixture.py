@@ -49,6 +49,7 @@ def section(name):
 APPS, OLED, SAVER, HOME = section("apps"), section("oled"), section("saver"), section("home")
 PRIVACY, SERVICE, SETUP = section("privacy"), section("service"), section("setup")
 CATALOG, PREVIEW, GAME = section("catalog"), section("install-preview"), section("game")
+CF = section("cf")
 
 
 def catalogue():
@@ -88,7 +89,7 @@ class Handler(home_fixture.Handler):
         query = urllib.parse.parse_qs(url.query)
         routes = {
             "/api/apps": APPS, "/api/oledcare": OLED, "/api/screensaver": SAVER,
-            "/api/home": HOME, "/api/privacy": PRIVACY, "/api/servicemenu": SERVICE, "/api/setup": SETUP,
+            "/api/home": HOME, "/api/cf": CF, "/api/privacy": PRIVACY, "/api/servicemenu": SERVICE, "/api/setup": SETUP,
             "/api/apps/catalog": CATALOG,
             "/api/game": GAME}
         if url.path == "/api/caps":

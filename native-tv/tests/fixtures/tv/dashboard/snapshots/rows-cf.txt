@@ -1,0 +1,16 @@
+## Ring Doorbell
+toggle  Doorbell pop-up = On [on] -> Turn off <bell>
+info    Pop-up size = Large  768 × 432 <bell>
+choice  Ignore repeat rings for = 30 s -> Change {5 values} <bell>
+info    Camera relay (go2rtc) = Running <bell>
+info    Doorbell notifier = On mxlinux <bell>
+## Streaming Picker
+info    Manage apps <apps>
+info    LG Channels button = Opens the picker <bell>
+## Button Mappings
+== Some buttons run through a small helper on the TV (lginputhook), because Native Tv cannot map them.
+info    Sling button = Ring  ·  Native Tv <bell>
+info    Alexa button = Plyn  ·  lginputhook <bell>
+info    LG Channels button = Watch picker  ·  lginputhook <bell>
+## Govee Lights
+info    Govee Lights = Coming soon <bulb>
